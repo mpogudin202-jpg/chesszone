@@ -16,16 +16,79 @@
 <div class="feature">🏰 <b>5. Рокировка</b><p class="muted">Особый ход короля и ладьи. Между ними не должно быть фигур, король не проходит через шах.</p><button class="btn alt small" onclick="quiz('Рокировка помогает обезопасить короля')">Проверить</button></div>
 <div class="feature">⚔️ <b>6. Тактика</b><p class="muted">Ищи вилки, связки и двойные удары. Перед каждым ходом проверяй угрозы соперника.</p><button class="btn alt small" onclick="quiz('Перед ходом проверяй угрозы соперника')">Проверить</button></div></div><div id="quizResult" class="toast"></div></section>
 <section id="daily" class="page"><div class="eyebrow">Каждый день</div><h2>Задачи дня</h2><p class="muted">Отмечай выполненные задания. Прогресс хранится на этом устройстве.</p><div class="panel"><div class="row" style="justify-content:space-between"><b id="dailyDate">Сегодня</b><span class="tag" id="dailyCount">0 / 3</span></div><div class="progress" style="margin:13px 0"><span id="dailyBar"></span></div><div id="dailyTasks"></div></div></section>
-<section id="profile" class="page"><div class="eyebrow">Твой аккаунт</div><h2>Профиль игрока</h2><div class="panel" style="max-width:560px"><label>Имя игрока</label><p><input id="nickname" class="field" maxlength="20" placeholder="Например, ChessFan"></p><label>Тренировочный рейтинг</label><p><select id="eloInput" class="field"><option>400</option><option selected>800</option><option>1200</option><option>1600</option></select></p><button class="btn" onclick="saveProfile()">Сохранить профиль</button><p class="muted">Важно: это локальный профиль на этом устройстве, не настоящая регистрация. Для паролей, входа с разных устройств и онлайн-игры нужен сервер.</p><div id="profileMsg" class="toast"></div></div></section>
+<section id="profile" class="page"><div class="eyebrow">Твой аккаунт</div><h2>Профиль игрока</h2><div class="panel" style="max-width:560px">
+<div id="authBox">
+<b>Вход или регистрация</b>
+<p><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="Твоя почта"></p>
+<p><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Пароль (минимум 6 символов)"></p>
+<p><input id="authUsername" class="field" maxlength="20" placeholder="Имя игрока (для регистрации)"></p>
+<div class="row"><button class="btn" onclick="signUp()">Создать аккаунт</button><button class="btn alt" onclick="signIn()">Войти</button></div>
+</div>
+<div id="signedBox" style="display:none">
+<b>Ты вошёл в ChessZone</b><p class="muted" id="signedEmail"></p>
+<label>Имя игрока</label><p><input id="nickname" class="field" maxlength="20" placeholder="Например, ChessFan"></p>
+<p class="muted">Рейтинг: <b id="serverRating">800</b> ELO · Победы: <b id="serverWins">0</b> · Поражения: <b id="serverLosses">0</b></p>
+<button class="btn" onclick="saveProfile()">Сохранить имя</button>
+<button class="btn alt" onclick="signOut()">Выйти</button>
+</div>
+<div id="profileMsg" class="toast"></div>
+<p class="muted">Аккаунт хранится в Supabase. Если включено подтверждение почты, после регистрации открой письмо и подтверди адрес.</p>
+</div></section>
 </main><footer>CHESSZONE · Первая большая версия</footer>
 <script type="module">
 import {Chess} from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient(
+  'https://tghwydyqcnhikwjdxvgu.supabase.co',
+  'sb_publishable_axkB3vnnESnumnZhWUIPzQ_MTSfKSbk'
+);
 const chess=new Chess(),$=id=>document.getElementById(id),files='abcdefgh',glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 let selected=null,legal=[],mode='bot',flipped=false,history=[],botElo=400,timer=null;
 let profile={name:'Гость',elo:800};try{profile={...profile,...JSON.parse(localStorage.czProfile||'{}')}}catch{}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='daily')renderDaily();if(id==='profile'){$('nickname').value=profile.name;$('eloInput').value=profile.elo}}window.showPage=showPage;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 function updateProfile(){$('homeName').textContent=profile.name;$('homeElo').textContent=profile.elo}updateProfile();
-window.saveProfile=()=>{profile.name=$('nickname').value.trim()||'Гость';profile.elo=Number($('eloInput').value);localStorage.czProfile=JSON.stringify(profile);updateProfile();$('profileMsg').textContent='Профиль сохранён на этом устройстве.'};
+async function refreshAuth(){
+ const {data:{session}}=await supabase.auth.getSession();
+ const signed=!!session;
+ $('authBox').style.display=signed?'none':'block';
+ $('signedBox').style.display=signed?'block':'none';
+ if(!signed){$('homeName').textContent='Гость';return}
+ $('signedEmail').textContent=session.user.email||'';
+ const {data,error}=await supabase.from('profiles').select('username,rating,wins,losses').eq('id',session.user.id).single();
+ if(error){$('profileMsg').textContent='Не удалось загрузить профиль: '+error.message;return}
+ profile.name=data.username;profile.elo=data.rating;updateProfile();
+ $('nickname').value=data.username;$('serverRating').textContent=data.rating;
+ $('serverWins').textContent=data.wins;$('serverLosses').textContent=data.losses;
+}
+window.signUp=async()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value,username=$('authUsername').value.trim();
+ if(!email||password.length<6||username.length<3){$('profileMsg').textContent='Укажи почту, пароль от 6 символов и имя от 3 символов.';return}
+ $('profileMsg').textContent='Создаём аккаунт...';
+ const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username}}});
+ if(error){$('profileMsg').textContent='Ошибка регистрации: '+error.message;return}
+ $('profileMsg').textContent=data.session?'Аккаунт создан! Ты вошёл.':'Аккаунт создан. Проверь почту и подтверди адрес, затем войди.';
+ await refreshAuth();
+};
+window.signIn=async()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password){$('profileMsg').textContent='Введи почту и пароль.';return}
+ $('profileMsg').textContent='Выполняем вход...';
+ const {error}=await supabase.auth.signInWithPassword({email,password});
+ if(error){$('profileMsg').textContent='Ошибка входа: '+error.message;return}
+ $('profileMsg').textContent='Вход выполнен!';await refreshAuth();
+};
+window.signOut=async()=>{const {error}=await supabase.auth.signOut();$('profileMsg').textContent=error?'Ошибка выхода: '+error.message:'Ты вышел из аккаунта.';await refreshAuth()};
+window.saveProfile=async()=>{
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user){$('profileMsg').textContent='Сначала войди в аккаунт.';return}
+ const username=$('nickname').value.trim();
+ if(username.length<3||username.length>20){$('profileMsg').textContent='Имя должно быть от 3 до 20 символов.';return}
+ const {error}=await supabase.from('profiles').update({username}).eq('id',user.id);
+ if(error){$('profileMsg').textContent='Не удалось сохранить имя: '+error.message;return}
+ $('profileMsg').textContent='Имя сохранено в аккаунте!';await refreshAuth();
+};
+supabase.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
+refreshAuth();
 function render(){const root=$('board');root.innerHTML='';const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];for(const r of rows){const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];for(const c of cols){const sq=files[c]+(8-r),p=chess.get(sq),el=document.createElement('button');el.className='square '+((r+c)%2?'dark':'light');if(selected===sq)el.classList.add('selected');if(legal.some(m=>m.to===sq))el.classList.add(p?'capture':'hint');if(p){el.textContent=glyph[p.color+p.type];el.classList.add(p.color==='w'?'white-piece':'black-piece')}el.onclick=()=>clickSquare(sq);root.append(el)}}let msg=chess.isGameOver()?(chess.isCheckmate()?'Мат! Победили '+(chess.turn()==='w'?'чёрные':'белые'):chess.isStalemate()?'Пат. Ничья':'Ничья'):(chess.turn()==='w'?'Ход белых':'Ход чёрных')+(chess.isCheck()?' · Шах':'');$('status').textContent=msg;$('moveNo').textContent='Ход '+chess.moveNumber();const sans=chess.history();$('moves').textContent=sans.length?sans.map((m,i)=>(i%2===0?Math.floor(i/2+1)+'. ':'')+m).join('　'):'Пока нет ходов'}
 function clickSquare(sq){if(chess.isGameOver()||(mode==='bot'&&chess.turn()==='b'))return;if(selected&&legal.some(m=>m.to===sq)){let opts=legal.filter(m=>m.to===sq),promotion=opts.length>1?(prompt('Превращение: q ферзь, r ладья, b слон, n конь','q')||'q').toLowerCase():'q';history.push(chess.fen());chess.move({from:selected,to:sq,promotion});selected=null;legal=[];render();if(mode==='bot'&&!chess.isGameOver())timer=setTimeout(botMove,350);return}const p=chess.get(sq);if(p&&p.color===chess.turn()){selected=sq;legal=chess.moves({square:sq,verbose:true})}else{selected=null;legal=[]}render()}
 const value={p:1,n:3,b:3,r:5,q:9,k:0};function material(color){let n=0;for(const f of files)for(let r=1;r<=8;r++){const p=chess.get(f+r);if(p&&p.color===color)n+=value[p.type]}return n}
