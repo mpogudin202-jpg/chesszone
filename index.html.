@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChessZone — играй в шахматы</title>
+<style>
+:root{--bg:#10151d;--panel:#1b2430;--panel2:#222e3d;--text:#eef3f8;--muted:#9eacbb;--accent:#8bd450;--light:#e8edf2;--dark:#7796ad;--select:#f6d365;--legal:#6ea85b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#263849 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,56px);border-bottom:1px solid #ffffff16;background:#0d1219b8;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.logo{font-size:23px;font-weight:900;letter-spacing:-1px}.logo span{color:var(--accent)}nav{display:flex;gap:22px;color:var(--muted);font-size:14px}nav a{color:inherit;text-decoration:none}nav a:hover{color:white}
+main{max-width:1180px;margin:42px auto;padding:0 20px;display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(300px,.95fr);gap:48px;align-items:center}
+.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:12px}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.02;letter-spacing:-2px;margin:12px 0 18px}.intro{color:var(--muted);max-width:470px;font-size:17px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}.btn:hover{transform:translateY(-2px)}.primary{background:var(--accent);color:#14200d}.secondary{background:var(--panel2);color:var(--text);border:1px solid #ffffff18}
+.features{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:13px}.features b{color:var(--text)}
+.game{background:linear-gradient(145deg,#202c39,#17212c);border:1px solid #ffffff18;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0006}
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.tag{background:#ffffff12;color:var(--muted);padding:6px 10px;border-radius:20px;font-size:12px}
+.player{display:flex;align-items:center;gap:10px;padding:8px 2px;color:var(--muted);font-size:13px}.avatar{width:28px;height:28px;border-radius:9px;background:#35475a;display:grid;place-items:center;color:white}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border-radius:8px;border:3px solid #334455;box-shadow:0 12px 30px #0005}
+.square{position:relative;display:grid;place-items:center;border:0;padding:0;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(25px,4.4vw,48px);line-height:1}
+.square.light{background:var(--light)}.square.dark{background:var(--dark)}
+.square.selected{background:var(--select)!important}.square.hint:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#345b35a8}.square.capture:after{content:"";position:absolute;inset:4px;border:5px solid #345b35a8;border-radius:50%}
+.white-piece{color:#fff;text-shadow:0 1px 2px #17202a,1px 2px 2px #17202a,-1px -1px 1px #17202a}.black-piece{color:#18212b;text-shadow:0 1px 1px #fff8}
+.game-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13px;gap:10px}.status{font-weight:700;color:var(--text)}
+.controls{display:flex;gap:8px;margin-top:14px}.controls button{flex:1;padding:10px 8px;border-radius:10px;border:1px solid #ffffff1b;background:#263444;color:white;font-weight:700;cursor:pointer}.controls button:hover{background:#34475b}
+.options{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.options button{border:1px solid #ffffff22;background:transparent;color:var(--muted);padding:8px 12px;border-radius:9px;cursor:pointer}.options button.active{border-color:var(--accent);color:var(--accent)}
+footer{text-align:center;color:#718092;font-size:12px;padding:25px}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:28px;margin:28px auto}.intro{max-width:650px}.game{max-width:540px;width:100%;margin:auto}nav{gap:12px}nav a:nth-child(n+2){display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">♞ CHESS<span>ZONE</span></div><nav><a href="#play">Играть</a><a href="#features">Возможности</a><a href="#about">О проекте</a></nav></header>
+<main>
+<section>
+<div class="eyebrow">Твоя шахматная площадка</div>
+<h1>Твой ход.<br><span style="color:var(--accent)">Твоя стратегия.</span></h1>
+<p class="intro">Играй в шахматы, тренируйся и находи красивые ходы. Это первая версия ChessZone — дальше добавим онлайн-матчи, рейтинг и задачи.</p>
+<div class="actions"><button class="btn primary" onclick="document.querySelector('#play').scrollIntoView({behavior:'smooth'})">♟ Играть сейчас</button><button class="btn secondary" onclick="newGame('bot')">Играть с ботом</button></div>
+<div class="features" id="features"><span>♟ <b>Классические шахматы</b></span><span>⚡ <b>Быстрый старт</b></span><span>📱 <b>Адаптация под телефон</b></span></div>
+</section>
+<section class="game" id="play">
+<div class="game-top"><b>Партия</b><span class="tag" id="modeTag">Локальная игра</span></div>
+<div class="player"><span class="avatar">♚</span><span id="topName">Чёрные</span></div>
+<div class="board" id="board" aria-label="Шахматная доска"></div>
+<div class="player"><span class="avatar">♔</span><span id="bottomName">Белые</span></div>
+<div class="game-bottom"><span class="status" id="status">Ход белых</span><span id="moveCount">Ход 1</span></div>
+<div class="controls"><button onclick="undo()">↶ Назад</button><button onclick="resetGame()">↻ Новая партия</button><button onclick="flipBoard()">⇅ Перевернуть</button></div>
+<div class="options"><button id="localBtn" class="active" onclick="newGame('local')">Вдвоём</button><button id="botBtn" onclick="newGame('bot')">Против бота</button></div>
+</section>
+</main>
+<footer id="about">CHESSZONE · Первая версия проекта</footer>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+const chess=new Chess();
+const board=document.getElementById('board');
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+let selected=null,legal=[],mode='local',flipped=false,history=[];
+const files='abcdefgh';
+function render(){
+ board.innerHTML='';
+ const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+ rows.forEach((r,ri)=>{const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];cols.forEach(c=>{
+  const sq=files[c]+(8-r),p=chess.get(sq),el=document.createElement('button');
+  el.className='square '+((r+c)%2?'dark':'light');el.setAttribute('aria-label',sq);
+  if(selected===sq)el.classList.add('selected');
+  if(legal.some(m=>m.to===sq))el.classList.add(p?'capture':'hint');
+  if(p){el.textContent=glyph[p.color+p.type];el.classList.add(p.color==='w'?'white-piece':'black-piece')}
+  el.addEventListener('click',()=>clickSquare(sq));board.appendChild(el);
+ })});
+ const over=chess.isGameOver();let msg=over?(chess.isCheckmate()?'Мат! '+(chess.turn()==='w'?'Чёрные':'Белые')+' победили':chess.isStalemate()?'Пат. Ничья':chess.isDraw()?'Ничья':'Партия завершена'):(chess.turn()==='w'?'Ход белых':'Ход чёрных')+(chess.isCheck()?' · Шах':'');
+ document.getElementById('status').textContent=msg;
+ document.getElementById('moveCount').textContent='Ход '+chess.moveNumber();
+}
+function clickSquare(sq){
+ if(chess.isGameOver()||(mode==='bot'&&chess.turn()==='b'))return;
+ if(selected&&legal.some(m=>m.to===sq)){
+  const opts=legal.filter(m=>m.to===sq);let promotion=opts.length>1?(prompt('Превращение пешки: q — ферзь, r — ладья, b — слон, n — конь','q')||'q').toLowerCase():'q';
+  try{history.push(chess.fen());chess.move({from:selected,to:sq,promotion});selected=null;legal=[];render();if(mode==='bot'&&!chess.isGameOver())setTimeout(botMove,350)}catch(e){selected=null;legal=[];render()}return;
+ }
+ const p=chess.get(sq);if(p&&p.color===chess.turn()){selected=sq;legal=chess.moves({square:sq,verbose:true})}else{selected=null;legal=[]}render();
+}
+function botMove(){if(chess.isGameOver()||mode!=='bot')return;const moves=chess.moves({verbose:true});if(!moves.length)return;const m=moves[Math.floor(Math.random()*moves.length)];history.push(chess.fen());chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});render()}
+window.newGame=(m)=>{mode=m;resetGame();document.getElementById('modeTag').textContent=m==='bot'?'Против бота':'Локальная игра';document.getElementById('localBtn').classList.toggle('active',m==='local');document.getElementById('botBtn').classList.toggle('active',m==='bot');document.getElementById('topName').textContent=m==='bot'?'Бот (чёрные)':'Чёрные';document.getElementById('bottomName').textContent='Белые'};
+window.resetGame=()=>{chess.reset();selected=null;legal=[];history=[];render()};
+window.undo=()=>{if(!history.length)return;chess.load(history.pop());if(mode==='bot'&&history.length)chess.load(history.pop());selected=null;legal=[];render()};
+window.flipBoard=()=>{flipped=!flipped;render()};
+render();
+</script>
+</body></html>
