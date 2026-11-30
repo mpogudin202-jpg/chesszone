@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -15,84 +16,160 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Background = Color(0xFF101018)
-private val Purple = Color(0xFF8B5CF6)
-private val CardColor = Color(0xFF1D1B2B)
+private val Bg = Color(0xFF101018)
+private val CardBg = Color(0xFF201D30)
+private val Purple = Color(0xFF9670F5)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
-            var selected by remember { mutableStateOf("Главная") }
+            var page by remember { mutableStateOf("Главная") }
 
             MaterialTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = Background
-                ) {
+                Scaffold(
+                    containerColor = Bg,
+                    bottomBar = {
+                        NavigationBar(
+                            containerColor = CardBg
+                        ) {
+                            listOf(
+                                "Главная", "Играть", "Онлайн",
+                                "Обучение", "Профиль"
+                            ).forEach { name ->
+                                NavigationBarItem(
+                                    selected = page == name,
+                                    onClick = { page = name },
+                                    icon = {
+                                        Text(
+                                            when (name) {
+                                                "Главная" -> "⌂"
+                                                "Играть" -> "♟"
+                                                "Онлайн" -> "🌐"
+                                                "Обучение" -> "📚"
+                                                else -> "👤"
+                                            }
+                                        )
+                                    },
+                                    label = { Text(name) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Purple,
+                                        selectedTextColor = Purple,
+                                        indicatorColor = Color(0xFF352A50),
+                                        unselectedTextColor = Color.LightGray
+                                    )
+                                )
+                            }
+                        }
+                    }
+                ) { padding ->
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(padding)
                             .padding(20.dp)
                     ) {
                         Text(
                             "ChessZone ♟",
-                            fontSize = 30.sp,
+                            fontSize = 29.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
 
-                        Text(
-                            "Твоя шахматная площадка",
-                            color = Color.LightGray
-                        )
+                        Spacer(Modifier.height(24.dp))
 
-                        Spacer(Modifier.height(32.dp))
-
-                        Text(
-                            selected,
-                            fontSize = 25.sp,
-                            color = Color.White
-                        )
-
-                        Spacer(Modifier.height(20.dp))
-
-                        listOf(
-                            "Играть онлайн",
-                            "Играть с компьютером",
-                            "Обучение",
-                            "Профиль"
-                        ).forEach { item ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 6.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = CardColor
-                                ),
-                                onClick = { selected = item }
-                            ) {
+                        when (page) {
+                            "Главная" -> {
                                 Text(
-                                    item,
-                                    modifier = Modifier.padding(20.dp),
+                                    "Добро пожаловать!",
                                     color = Color.White,
-                                    fontSize = 18.sp
+                                    fontSize = 23.sp
                                 )
+                                Spacer(Modifier.height(18.dp))
+                                MenuCard("Играть в шахматы") {
+                                    page = "Играть"
+                                }
+                                MenuCard("Играть онлайн") {
+                                    page = "Онлайн"
+                                }
+                                MenuCard("Изучать шахматы") {
+                                    page = "Обучение"
+                                }
+                                MenuCard("Мой профиль") {
+                                    page = "Профиль"
+                                }
                             }
+
+                            "Играть" -> Section(
+                                "Игра",
+                                "Здесь будет шахматная доска и игра с компьютером."
+                            )
+
+                            "Онлайн" -> Section(
+                                "Онлайн",
+                                "Здесь появятся комнаты и игры с другими игроками."
+                            )
+
+                            "Обучение" -> Section(
+                                "Обучение",
+                                "Здесь появятся уроки, правила и задачи."
+                            )
+
+                            "Профиль" -> Section(
+                                "Профиль",
+                                "Здесь будут аватар, рейтинг, победы и статистика."
+                            )
                         }
-
-                        Spacer(Modifier.weight(1f))
-
-                        Text(
-                            "ChessZone • Version 1.0",
-                            color = Purple,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun MenuCard(
+    title: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(15.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = CardBg
+        )
+    ) {
+        Text(
+            title,
+            modifier = Modifier.padding(20.dp),
+            color = Color.White,
+            fontSize = 17.sp
+        )
+    }
+}
+
+@Composable
+fun Section(
+    title: String,
+    description: String
+) {
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Text(
+            title,
+            color = Color.White,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            description,
+            color = Color.LightGray,
+            fontSize = 16.sp
+        )
     }
 }
