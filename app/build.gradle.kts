@@ -40,5 +40,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
 
+    implementation("com.github.bhlangonijr:chesslib:1.3.7")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
