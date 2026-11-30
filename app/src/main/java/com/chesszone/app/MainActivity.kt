@@ -20,7 +20,6 @@ import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.Piece
 import com.github.bhlangonijr.chesslib.Side
 import com.github.bhlangonijr.chesslib.Square
-import com.github.bhlangonijr.chesslib.move.Move
 
 private val Background = Color(0xFF101019)
 private val Panel = Color(0xFF1C1B2B)
@@ -76,10 +75,7 @@ fun ChessZoneApp() {
                     "Уроки и задания добавим позже"
                 )
 
-                "Профиль" -> PlaceholderScreen(
-                    "Профиль",
-                    "Подключим твой аккаунт ChessZone"
-                )
+                "Профиль" -> ProfileScreen()
 
                 else -> {
                     Text(
@@ -135,9 +131,9 @@ fun PlaceholderScreen(title: String, description: String) {
 fun ChessScreen(onBack: () -> Unit) {
     val board = remember { Board() }
     var selected by remember { mutableStateOf<Square?>(null) }
-    var refresh by remember { mutableIntStateOf(0) }
 
     val legalMoves = board.legalMoves()
+
     val targets = if (selected != null) {
         legalMoves
             .filter { it.getFrom() == selected }
@@ -178,9 +174,7 @@ fun ChessScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(12.dp))
 
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             for (rank in 8 downTo 1) {
                 Row {
                     for (file in 'A'..'H') {
@@ -231,7 +225,6 @@ fun ChessScreen(onBack: () -> Unit) {
                                         if (move != null) {
                                             board.doMove(move, true)
                                             selected = null
-                                            refresh++
                                         } else if (
                                             piece != Piece.NONE &&
                                             piece.pieceSide == board.getSideToMove()
@@ -269,7 +262,6 @@ fun ChessScreen(onBack: () -> Unit) {
                     if (board.backup.isNotEmpty()) {
                         board.undoMove()
                         selected = null
-                        refresh++
                     }
                 },
                 modifier = Modifier.weight(1f),
@@ -286,7 +278,6 @@ fun ChessScreen(onBack: () -> Unit) {
                         "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
                     )
                     selected = null
-                    refresh++
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
